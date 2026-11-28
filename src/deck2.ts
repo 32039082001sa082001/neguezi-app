@@ -33,4 +33,4 @@ function eng2go(cb: () => void): boolean {
   return true;
 }
 
-export function deck2Rate(r: number) { rate2 = Math.max(0.5, Math.min(2, r)); try { if (src2) src2.playbackRate.value = rate2; } catch (e) {} }
+export function deck2Rate(r: number) { rate2 = Math.max(0.5, Math.min(2, r)); try { if (src2) src2.playbackRate.value = rate2; } catch (e) {} try { if (p) p.setPlaybackRate(rate2); } catch (e) {} }
