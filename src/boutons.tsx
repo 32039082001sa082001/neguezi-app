@@ -4,13 +4,13 @@ import { setTempo, setVoix, setSalle, getRoom } from './studio';
 
 const S = 60;
 const R0 = -135;
-const SEMI = [-3, -2, -1, 0, 1, 2, 3, 4].map((n) => Math.pow(2, n / 12));
+export const SEMI = [-3, -2, -1, 0, 1, 2, 3, 4].map((n) => Math.pow(2, n / 12));
 const salleTxt = () => {
   const r = getRoom().split('|')[0];
   return r === 'load' ? 'prépare…' : r === 'on' ? 'actif' : r === 'fail' ? 'échec' : r === 'long' ? 'trop long' : '';
 };
 
-function Bouton({ label, min, max, init, marks, fmt, poll, info, onChange }: any) {
+export function Bouton({ label, min, max, init, marks, fmt, poll, info, onChange }: any) {
   const [v, setV] = useState<number>(init);
   const [, tick] = useState(0);
   const g = useRef<any>({ cx: 0, cy: 0, prev: 0, ok: false, raw: init, m: marks ? marks.findIndex((q: number) => Math.abs(q - init) < 1e-9) : -1 }).current;

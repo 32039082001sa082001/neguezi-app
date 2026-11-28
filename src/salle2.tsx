@@ -7,8 +7,8 @@ import { ListeSons } from './liste';
 import Lumieres2, { Fond, Dessus } from './lumieres2';
 import { Effets } from './effets';
 import { deck2Load, deck2Play, deck2Pause, deck2Vol, deck2Ready, deck2Rate } from './deck2';
-import { setBpm1, setBpm2, calcSync } from './sync';
-import { setVol } from './studio';
+import { Bouton, SEMI } from './boutons';
+import { setVol, setTempo, setVoix } from './studio';
 import { padPlay } from './pads';
 import { useDirect } from './direct';
 import { Foule } from './foule';
@@ -64,9 +64,7 @@ export function Salle2({ pick, room, cur, playing, time, toggle, next, prev, bac
   const [s2, setS2] = useState<number | null>(null);
   const [s2p, setS2p] = useState(false);
   const [ch1, setCh1] = useState(false);
-  const [bp1, setBp1] = useState(100);
-  const [bp2, setBp2] = useState(100);
-  const [syn, setSyn] = useState('');
+  const r2 = useRef({ t: 1, v: 1 });
   const [secs, setSecs] = useState(0);
   const [fond, setFond] = useState(0.5);
   const fRef = useRef(0.5);
@@ -151,14 +149,13 @@ export function Salle2({ pick, room, cur, playing, time, toggle, next, prev, bac
       </Pressable>
       <Lumieres2 W={W} H={H} />
       <Dessus W={W} H={H} TH={TH} fx={fx} />
-      <View style={{ position: 'absolute', left: 14, right: 14, bottom: TH * 0.8 + 54, height: 34, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', zIndex: 30 }}>
-        <Pressable onPress={() => { const v = Math.max(40, bp1 - 1); setBp1(v); setBpm1(v); }}><Text style={{ color: '#FFB020', fontWeight: '800' }}>-</Text></Pressable>
-        <Text style={{ color: '#FFB020', fontWeight: '800', fontSize: 12 }}>{'1: ' + bp1}</Text>
-        <Pressable onPress={() => { const v = Math.min(220, bp1 + 1); setBp1(v); setBpm1(v); }}><Text style={{ color: '#FFB020', fontWeight: '800' }}>+</Text></Pressable>
-        <Pressable onPress={() => { buzz(); setBpm1(bp1); setBpm2(bp2); const r = calcSync(); if (r) { deck2Rate(r.r); setSyn(r.warn ? 'LIMITE 6%' : 'OK ' + r.r.toFixed(3)); } }} style={{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: 14, borderWidth: 2, borderColor: '#FFB020', backgroundColor: '#2A1408' }}><Text style={{ color: '#FFB020', fontWeight: '800', fontSize: 12 }}>{'SYNC ' + syn}</Text></Pressable>
-        <Pressable onPress={() => { const v = Math.max(40, bp2 - 1); setBp2(v); setBpm2(v); }}><Text style={{ color: '#FFB020', fontWeight: '800' }}>-</Text></Pressable>
-        <Text style={{ color: '#FFB020', fontWeight: '800', fontSize: 12 }}>{'2: ' + bp2}</Text>
-        <Pressable onPress={() => { const v = Math.min(220, bp2 + 1); setBp2(v); setBpm2(v); }}><Text style={{ color: '#FFB020', fontWeight: '800' }}>+</Text></Pressable>
+      <View style={{ position: 'absolute', left: 10, bottom: TH * 0.8 + 54, flexDirection: 'row', zIndex: 30 }}>
+        <View style={{ marginRight: 8 }}><Bouton label="Tempo" min={0.8} max={1.25} init={1} marks={[0.9, 1, 1.1, 1.2]} fmt={(x: number) => x.toFixed(2) + 'x'} onChange={setTempo} /></View>
+        <Bouton label="Voix" min={0.8} max={1.3} init={1} marks={SEMI} fmt={(x: number) => { const n = Math.round(12 * Math.log2(x)); return n === 0 ? 'Normal' : (n > 0 ? '+' : '') + n; }} onChange={setVoix} />
+      </View>
+      <View style={{ position: 'absolute', right: 10, bottom: TH * 0.8 + 54, flexDirection: 'row', zIndex: 30 }}>
+        <View style={{ marginRight: 8 }}><Bouton label="Tempo" min={0.8} max={1.25} init={1} marks={[0.9, 1, 1.1, 1.2]} fmt={(x: number) => x.toFixed(2) + 'x'} onChange={(x: number) => { r2.current.t = x; deck2Rate(r2.current.t * r2.current.v); }} /></View>
+        <Bouton label="Voix" min={0.8} max={1.3} init={1} marks={SEMI} fmt={(x: number) => { const n = Math.round(12 * Math.log2(x)); return n === 0 ? 'Normal' : (n > 0 ? '+' : '') + n; }} onChange={(x: number) => { r2.current.v = x; deck2Rate(r2.current.t * r2.current.v); }} />
       </View>
       <Pressable onPress={() => { buzz(); if (!ch1) { setPk(1); return; } if (s2 === null) { setPk(2); return; } if (playing && s2p) { toggle(); deck2Pause(); setS2p(false); } else { setFond(0.5); try { setVol(Math.cos(Math.PI / 4)); deck2Vol(Math.sin(Math.PI / 4)); } catch (e) {} if (!s2p) { setS2p(true); deck2Ready(() => { if (!playing) toggle(); }); } else if (!playing) toggle(); } }} style={{ position: 'absolute', left: 14 + (W - 44) / 3 + 8, bottom: TH * 0.8 + 8, width: (W - 44) / 3, height: 40, borderRadius: 22, backgroundColor: '#2A1408', borderWidth: 2, borderColor: '#FFB020', alignItems: 'center', justifyContent: 'center', zIndex: 30 }}><Text style={{ color: '#FFB020', fontWeight: '800', fontSize: 14 }}>{playing && s2p ? '■ STOP' : '2 DISQUES'}</Text></Pressable>
       <Image source={require('../assets/salle2/table-o.webp')}
@@ -176,11 +173,7 @@ export function Salle2({ pick, room, cur, playing, time, toggle, next, prev, bac
             <View style={{ position: 'absolute', left: 0, right: 0, top: 19, height: 6, borderRadius: 3, backgroundColor: '#3A1A08' }} />
             <View style={{ position: 'absolute', left: fond * (W * 0.7 - 26), top: 4, width: 26, height: 36, borderRadius: 6, backgroundColor: '#F2A93B', borderWidth: 1, borderColor: '#FFD27A' }} />
           </View>
-{bt(0.12, 'INSTRU −', ins === 'cut', () => setIns(ins === 'cut' ? null : 'cut'))}
-{bt(0.272, 'INSTRU seul', ins === 'solo', () => setIns(ins === 'solo' ? null : 'solo'))}
 {bt(0.424, loop ? 'BOUCLE ' + loop : 'BOUCLE', loop > 0, () => { const n = loop === 0 ? 1 : loop === 1 ? 2 : loop === 2 ? 4 : 0; if (n === 0) { boucleLibere(); setLoop(0); } else { boucleDemarre(); setLoop(boucleVerrouille(n) ? n : 0); } })}
-{bt(0.576, 'VOIX −', voi === 'cut', () => setVoi(voi === 'cut' ? null : 'cut'))}
-{bt(0.728, 'VOIX seul', voi === 'solo', () => setVoi(voi === 'solo' ? null : 'solo'))}
 {room.mine ? bt(0.88, 'DIRECT', !!dir.mic, dir.bascule) : null}
 {mode === 0 ? PADS.slice(0, 8).map((k, i) => (
   <Pressable key={k} onPressIn={() => { buzz(); setLit(k); padPlay(k); }} onPressOut={() => setLit(null)} style={[at(px(i % 4), py(Math.floor(i / 4)), W * 0.14, W * 0.14), { alignItems: 'center', justifyContent: 'center' }]}>
