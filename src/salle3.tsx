@@ -126,10 +126,12 @@ export function Salle3({ pick, room, cur, playing, time, toggle, next, prev, bac
   const py = (r: number) => 0.755 + r * 0.115;
     const HI = (W * 16) / 9;
   const HC = HI * 0.895;
+  const SPLIT = 0.415;
+  const DY = HI * 0.035;
   const Z = (cx: number, cy: number, w: number, h: number) => ({
     position: 'absolute' as const,
     left: cx * W - w / 2,
-    top: cy * HI - h / 2,
+    top: cy * HI - h / 2 + (cy > SPLIT ? DY : 0),
     width: w,
     height: h,
   });
@@ -153,8 +155,8 @@ export function Salle3({ pick, room, cur, playing, time, toggle, next, prev, bac
   const lblV = (n: number) => (n === 0 ? '0' : (n > 0 ? '+' : '') + n);
   const chT = (d: number) => { buzz(); const x = clampT(tL + d); setTL(x); try { setTempo(x); } catch (e) {} };
   const chV = (d: number) => { buzz(); const n = clampV(vL + d); setVL(n); try { setVoix(fv(n)); } catch (e) {} };
-  const chT2 = (d: number) => { buzz(); const x = clampT(tR + d); setTR(x); r2.current.t = x; try { deck2Rate(r2.current.t * r2.current.v); } catch (e) {} };
-  const chV2 = (d: number) => { buzz(); const n = clampV(vR + d); setVR(n); r2.current.v = fv(n); try { deck2Rate(r2.current.t * r2.current.v); } catch (e) {} };
+  const chT2 = (d: number) => { buzz(); const x = clampT(tR + d); setTR(x); r2.current.t = x; try { deck2Rate(r2.current.t * r2.current.v, r2.current.v); } catch (e) {} };
+  const chV2 = (d: number) => { buzz(); const n = clampV(vR + d); setVR(n); r2.current.v = fv(n); try { deck2Rate(r2.current.t * r2.current.v, r2.current.v); } catch (e) {} };
   const leftTap = () => { buzz(); if (!playing && !ch1) setPk(1); else toggle(); };
   const rightTap = () => {
     buzz();
@@ -174,7 +176,7 @@ export function Salle3({ pick, room, cur, playing, time, toggle, next, prev, bac
   return (
     <View style={{ flex: 1, backgroundColor: '#0B0503' }}>
       <View style={{ width: W, height: HC, overflow: 'hidden' }}>
-        <Image source={require('../assets/salle2/ecran-canva.jpg')} style={{ width: W, height: HI }} resizeMode="stretch" />
+        <><View style={{ position: 'absolute', left: 0, top: 0, width: W, height: HI * SPLIT + DY, overflow: 'hidden' }}><Image source={require('../assets/salle2/ecran-canva.jpg')} style={{ width: W, height: HI * (HI * SPLIT + DY) / (HI * SPLIT) }} resizeMode="stretch" /></View><View style={{ position: 'absolute', left: 0, top: HI * SPLIT + DY, width: W, height: HI * (1 - SPLIT), overflow: 'hidden' }}><Image source={require('../assets/salle2/ecran-canva.jpg')} style={{ position: 'absolute', left: 0, top: -HI * SPLIT, width: W, height: HI }} resizeMode="stretch" /></View></>
         <Lumieres2 W={W} H={HC} />
         <Dessus W={W} H={HC} TH={HI * 0.48} fx={fx} />
         <Pressable onPress={back} hitSlop={8} style={Z(0.085, 0.046, 56, 56)} />
