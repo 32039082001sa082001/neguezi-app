@@ -29,7 +29,7 @@ function eng2stop() { try { if (src2) src2.stop(); } catch (e) {} src2 = null; }
 function eng2go(cb: () => void): boolean {
   let s: any = null; let c: any = null;
   try { c = getCtx(); if (!c || !buf2 || cx2 !== c || getMode() !== 'st') return false; eng2stop(); try { c.resume(); } catch (e) {} s = c.createBufferSource(); s.buffer = buf2; s.connect(g2); g2.gain.value = v2; s.playbackRate.value = rate2; } catch (e) { return false; }
-  cb(); setTimeout(() => { try { s.start(0, 0); src2 = s; } catch (e) {} }, 250);
+  cb(); try { s.start(0, 0); src2 = s; } catch (e) {}
   return true;
 }
 
