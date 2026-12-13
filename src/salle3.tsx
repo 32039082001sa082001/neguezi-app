@@ -148,7 +148,7 @@ export function Salle3({ pick, room, cur, playing, time, toggle, next, prev, bac
     },
   })).current;
   const clampT = (x: number) => Math.max(0.8, Math.min(1.25, Math.round(x * 100) / 100));
-  const clampV = (n: number) => Math.max(-4, Math.min(4, n));
+  const clampV = (n: number) => Math.max(-8, Math.min(8, n));
   const fv = (n: number) => Math.pow(2, n / 12);
   const lblV = (n: number) => (n === 0 ? '0' : (n > 0 ? '+' : '') + n);
   const chT = (d: number) => { buzz(); const x = clampT(tL + d); setTL(x); try { setTempo(x); } catch (e) {} };

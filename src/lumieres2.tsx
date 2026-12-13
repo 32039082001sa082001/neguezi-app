@@ -6,12 +6,9 @@ import { analyser } from './rythme';
 
 // Reglages estimes (x en fraction de la largeur), a ajuster apres capture
 const FAISCEAUX = [
-  { x: 0.11, c: '#FF7A1A', a: -8, d: 3400 },
-  { x: 0.35, c: '#FFB020', a: 10, d: 2600 },
-  { x: 0.42, c: '#FFE45C', a: -12, d: 3000 },
-  { x: 0.58, c: '#FFE45C', a: 12, d: 2800 },
-  { x: 0.64, c: '#FFB020', a: -10, d: 2500 },
-  { x: 0.88, c: '#FF7A1A', a: 8, d: 3200 },
+  { x: 0.2, c: '#FF7A1A', a: -5, d: 6000 },
+  { x: 0.5, c: '#FFE45C', a: 0, d: 7000 },
+  { x: 0.8, c: '#FF7A1A', a: 5, d: 6500 },
 ];
 const Y = 0.09;
 const COEUR = { x: 0.5, y: 0.3 };
@@ -30,8 +27,8 @@ function Faisceau({ W, H, f, pulse }: { W: number; H: number; f: F; pulse: Anima
   }, []);
   const L = H * 0.55;
   const bw = W * 0.34;
-  const rot = s.interpolate({ inputRange: [0, 1], outputRange: [(f.a - 30) + 'deg', (f.a + 30) + 'deg'] });
-  const op = pulse.interpolate({ inputRange: [0, 1], outputRange: [0.14, 0.34] });
+  const rot = s.interpolate({ inputRange: [0, 1], outputRange: [(f.a - 10) + 'deg', (f.a + 10) + 'deg'] });
+  const op = pulse.interpolate({ inputRange: [0, 1], outputRange: [0.05, 0.14] });
   return (
     <Animated.View style={{ position: 'absolute', left: f.x * W - bw / 2, top: Y * H, width: bw, height: L, opacity: op, transform: [{ translateY: -L / 2 }, { rotate: rot }, { translateY: L / 2 }] }}>
       <View style={{ width: 0, height: 0, borderLeftWidth: bw / 2, borderRightWidth: bw / 2, borderBottomWidth: L, borderLeftColor: 'transparent', borderRightColor: 'transparent', borderBottomColor: f.c }} />
@@ -61,8 +58,8 @@ export default function Lumieres2({ W, H }: { W: number; H: number }) {
   const pulse = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     const l = Animated.loop(Animated.sequence([
-      Animated.timing(pulse, { toValue: 1, duration: 200, easing: Easing.out(Easing.quad), useNativeDriver: true }),
-      Animated.timing(pulse, { toValue: 0, duration: 280, easing: Easing.in(Easing.quad), useNativeDriver: true }),
+      Animated.timing(pulse, { toValue: 1, duration: 1200, easing: Easing.out(Easing.quad), useNativeDriver: true }),
+      Animated.timing(pulse, { toValue: 0, duration: 1400, easing: Easing.in(Easing.quad), useNativeDriver: true }),
     ]));
     l.start();
     return () => l.stop();
