@@ -16,8 +16,9 @@ export function deck2Stop() { eng2stop(); try { if (p) { p.pause(); p.remove && 
 
 export function deck2Ready(cb: () => void) {
   if (eng2go(cb)) return;
-  cb();
   try { if (p) p.play(); } catch (e: any) { Alert.alert('Disque 2 lecture', String(e)); }
+  let n = 0;
+  const id = setInterval(() => { n++; let ok = false; try { ok = !p || !!p.playing; } catch (e) { ok = true; } if (ok || n > 40) { clearInterval(id); cb(); } }, 25);
 }
 
 let rate2 = 1; let buf2: any = null; let g2: any = null; let src2: any = null; let v2 = 1; let cx2: any = null;
